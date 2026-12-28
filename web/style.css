@@ -22,6 +22,15 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
+input{font:700 24px/1 Lexend,sans-serif;width:140px;min-height:46px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:var(--field);color:var(--ink)}
+#think-form label{margin:0;font-size:22px;align-self:center}
+#think-out .steps b{color:inherit}#think ol.steps li{border-color:var(--line)}
+.small-paper{max-width:460px;justify-self:center;width:100%}.paper.small-paper .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.paper.small-paper .sum{--sq:33px;font-size:31px;line-height:33px}.paper.small-paper .sum .a{font-size:40px;line-height:37px}
+.paper.small-paper .ask{grid-column:1/-1;justify-self:center}
+.tool.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);margin-top:12px}.wide textarea{font-size:16px}.wide label+textarea{margin-bottom:14px}
+.group{padding:16px 0;border-top:2px solid var(--ink)}.group h3{margin:0 0 4px}.group p{margin:4px 0}.group .who{font:26px/1.25 Hand,cursive;color:var(--red)}
+#sheet-print{display:none}
+
 /* the yellow desk is the same in both themes, so its text is always dark */
 .hero{background:var(--hero);color:#1c1d42;min-height:min(720px,96vh);display:grid;align-items:center}
 .hero .fine{color:#4b3f10}.hero button,.hero .btn{border-color:#1c1d42;background:#1c1d42;color:#fff}
@@ -67,12 +76,13 @@ dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;max-width:62ch}
 .bar{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 24px;padding:12px 0;border-top:1px solid #ffffff2e;align-items:center}
 .bar div div{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;height:26px}
 .bar i{height:18px;border-radius:0 4px 4px 0;background:var(--red);flex:none;min-width:3px}.bar div div+div i{background:#ffcb2e}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}.facts b{display:block;font:700 44px/1 Lexend,sans-serif;color:#ffcb2e;margin-bottom:8px}.facts p{margin:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:40px}.facts b{display:block;font:700 44px/1 Lexend,sans-serif;color:#ffcb2e;margin-bottom:8px}.facts p{margin:0}
 .key{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 8px;font-size:15px}.key span::before{content:'';display:inline-block;width:14px;height:14px;margin-right:8px;background:var(--red);vertical-align:-1px}.key span+span::before{background:#ffcb2e}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px)}li{margin:8px 0}ul{padding-left:20px}
 @media(max-width:1180px) and (min-width:821px){.paper{--sq:18px}.paper .sum{font-size:18px;line-height:18px}.paper .sum .a{font-size:22px;line-height:20px}.paper .new .sum{--sq:32px;font-size:30px;line-height:32px}.paper .new .sum .a{font-size:38px;line-height:36px}}
-@media(max-width:820px){.two,.tool,.cols{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:1fr}.hero{min-height:0}}
-@media(max-width:560px){.paper{--sq:18px;transform:none}.paper .sum{font-size:18px;line-height:18px}.paper .sum .a{font-size:21px;line-height:20px}.paper .new .sum{--sq:32px;font-size:30px;line-height:32px}.paper .new .sum .a{font-size:38px;line-height:36px}
+@media(max-width:820px){.two,.tool,.tool.wide,.cols{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:1fr}#think-paper{order:-1}.hero{min-height:0}}
+@media(max-width:560px){.paper.small-paper .sum{--sq:27px;font-size:26px;line-height:27px}.paper.small-paper .sum .a{font-size:33px;line-height:31px}.paper{--sq:18px;transform:none}.paper .sum{font-size:18px;line-height:18px}.paper .sum .a{font-size:21px;line-height:20px}.paper .new .sum{--sq:32px;font-size:30px;line-height:32px}.paper .new .sum .a{font-size:38px;line-height:36px}
  .rule{grid-template-columns:minmax(0,1fr)}.rule .ex{text-align:left}.bar{grid-template-columns:1fr}.next{grid-template-columns:1fr}ol.steps li{grid-template-columns:96px 1fr}}
 @media(prefers-reduced-motion:no-preference){.new{animation:drop .45s ease-out}.dots i{transition:background .3s,border-color .3s}@keyframes drop{from{transform:translateY(-14px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body>*{display:none!important}#sheet-print{display:block!important;color:#000}#sheet-print .who{font:16px Lexend,sans-serif;margin:0 0 40px}#sheet-print .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 20px}#sheet-print .sum{--sq:34px;font-size:28px;line-height:34px;grid-auto-rows:34px}#sheet-print .cell{break-inside:avoid;display:flex;gap:12px}body{background:#fff}}

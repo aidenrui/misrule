@@ -5,8 +5,7 @@
   "scripts": {
     "start": "node serve.js",
     "test": "node --test",
-    "eval": "node eval/run.js",
-    "build": "node build.js"
+    "eval": "node eval/run.js"
   },
   "license": "MIT",
   "type": "module",

@@ -80,5 +80,20 @@ export const RESULTS = {
     "sheets": 400,
     "unseen_rules_missed_before": 41.4,
     "unseen_rules_missed_after": 7
+  },
+  "classes": {
+    "classes": 400,
+    "ordinary": {
+      "students_with_a_rule": 4024,
+      "grouped_by_a_right_rule": 48.3,
+      "got_full_marks": 13.5,
+      "correct_students_wrongly_grouped": 0.3
+    },
+    "fixed": {
+      "students_with_a_rule": 4024,
+      "grouped_by_a_right_rule": 86,
+      "got_full_marks": 0.4,
+      "correct_students_wrongly_grouped": 1.6
+    }
   }
 };

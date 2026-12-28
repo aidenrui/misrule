@@ -23,7 +23,7 @@
         <p class="lead" id="verdict"></p>
         <div id="maya-steps"></div>
         <p id="maya-more"></p>
-        <a class="btn" href="#check">Check a worksheet</a>
+        <a class="btn" href="#think">Now think like her</a>
       </div>
       <p class="fine">Maya is made up. Her mistake isn’t: 64 students in a 1985 study made it.</p>
     </div>
@@ -32,7 +32,24 @@
 </header>
 
 <main>
-<section class="band" id="check">
+<section class="band" id="think">
+  <div class="wrap two">
+    <div>
+      <h2 id="think-title"></h2>
+      <p class="lead" id="think-ask"></p>
+      <form id="think-form" class="row">
+        <label for="guess" id="guess-label"></label>
+        <input id="guess" inputmode="numeric" autocomplete="off" maxlength="5">
+        <button id="guess-go">Check</button>
+      </form>
+      <div id="think-out" aria-live="polite"></div>
+      <button id="think-next" hidden></button>
+    </div>
+    <div class="paper small-paper" id="think-paper"></div>
+  </div>
+</section>
+
+<section class="band pale" id="check">
   <div class="wrap">
     <h2>Check your worksheet</h2>
     <p class="lead">Researchers recorded these 44 wrong rules in real students. See which ones your worksheet would miss.</p>
@@ -47,12 +64,31 @@
         <p class="count" id="count" aria-live="polite"></p>
         <div id="dots" class="dots" aria-hidden="true"></div>
         <p id="dots-note" class="fine"></p>
-        <div class="row"><button id="fix">Fix it</button><button id="undo" class="plain" hidden>Undo</button><button id="copy" class="plain">Copy worksheet</button></div>
+        <div class="row"><button id="fix">Fix it</button><button id="undo" class="plain" hidden>Undo</button><button id="copy" class="plain">Copy</button><button id="print" class="plain">Print</button></div>
         <p id="fix-note" class="msg" role="status"></p>
       </div>
     </div>
     <h3 id="missed-title"></h3>
     <div id="missed" class="rules"></div>
+  </div>
+</section>
+
+<section class="band" id="class">
+  <div class="wrap">
+    <h2>See the whole class</h2>
+    <p class="lead">Paste everyone’s answers. Misrule groups the students who need the same lesson.</p>
+    <div class="row" id="classes"></div>
+    <div class="tool wide">
+      <form id="class-form">
+        <label for="class-sheet">Worksheet</label>
+        <textarea id="class-sheet" rows="3" spellcheck="false" autocomplete="off"></textarea>
+        <label for="class-answers">Students, one per line: name, then answers in order</label>
+        <textarea id="class-answers" rows="12" wrap="off" spellcheck="false" autocomplete="off"></textarea>
+        <p id="class-msg" class="msg" role="status"></p>
+      </form>
+      <div id="class-out" aria-live="polite"></div>
+    </div>
+    <p class="fine">This class is made up. Names stay in your browser.</p>
   </div>
 </section>
 
@@ -101,6 +137,7 @@
   </div>
 </section>
 </main>
+<div id="sheet-print" aria-hidden="true"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

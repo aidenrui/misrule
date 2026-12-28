@@ -1,6 +1,6 @@
 import { RULES, HELP } from './rules.js';
 import { subtract } from './subtract.js';
-import { answerFor, checkSheet, diagnose, missedShare, nextProblem, parseSheet, practiceFor, predict, repairSheet, POOL } from './engine.js';
+import { answerFor, checkSheet, diagnose, groupClass, missedShare, nextProblem, parseClass, parseSheet, practiceFor, predict, repairSheet, POOL } from './engine.js';
 import { RESULTS } from './results.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,6 +42,53 @@ function reveal(said) {
 $('yes').onclick = () => reveal('yes');
 $('no').onclick = () => reveal('no');
 
+// ---- Think like the student. Two answers to learn the rule from, one to predict.
+const ROUNDS = [
+  ['Maya', 'stops-borrow-at-zero', [[503, 126], [604, 238]], [702, 345]],
+  ['Leo', 'smaller-from-larger', [[52, 28], [341, 165]], [463, 187]],
+  ['Ana', 'borrow-no-decrement', [[52, 28], [341, 165]], [463, 187]],
+  ['Sam', 'borrow-across-zero', [[503, 126], [604, 238]], [702, 345]],
+  ['Priya', 'diff-0-n-is-n', [[140, 21], [352, 128]], [420, 153]],
+];
+let round = 0;
+let right = 0;
+function showRound() {
+  const [name, id, shown, ask] = ROUNDS[round];
+  const o = byId(id).o;
+  $('think-title').textContent = round ? `Now think like ${name}` : 'Can you make Maya’s next mistake?';
+  $('think-ask').textContent = `${name} always follows the same wrong rule. Look at the first two answers, then write what ${name} would write next.`;
+  $('guess-label').textContent = `${ask[0]} − ${ask[1]} =`;
+  $('think-paper').innerHTML = `<span class="name">${name}</span><div class="grid">${shown.map((p) => sum(p, subtract(...p, o).answer)).join('')}<div class="ask">${sum(ask, '?')}</div></div>`;
+  $('guess').value = '';
+  $('think-form').hidden = false;
+  $('think-out').innerHTML = '';
+  $('think-next').hidden = true;
+}
+$('think-form').onsubmit = (e) => {
+  e.preventDefault();
+  const guess = $('guess').value.replace(/\D/g, '');
+  if (!guess) { $('guess').focus(); return; }
+  const [name, id, , ask] = ROUNDS[round];
+  const r = byId(id);
+  const play = subtract(...ask, r.o);
+  const truth = String(ask[0] - ask[1]);
+  const hit = guess === play.answer;
+  if (hit) right++;
+  $('think-paper').querySelector('.ask').innerHTML = sum(ask, play.answer);
+  $('think-out').innerHTML = `<h3>${hit ? `Yes, that’s what ${name} writes` : guess === truth ? `${truth} is correct, but ${name} writes ${play.answer}` : `${name} writes ${play.answer}`}</h3><p>“${esc(r.says)}” ${hit ? `The right answer is ${truth}.` : ''}</p>${steps(play.steps)}${round === ROUNDS.length - 1 ? `<p>You predicted ${right} of ${ROUNDS.length}. Misrule does this for 44 rules at once.</p>` : ''}`;
+  $('think-form').hidden = true;
+  $('think-next').hidden = false;
+  $('think-next').textContent = round === ROUNDS.length - 1 ? 'Start again' : 'Try another student';
+  $('think-next').focus({ preventScroll: true });
+};
+$('think-next').onclick = () => {
+  round = (round + 1) % ROUNDS.length;
+  if (!round) right = 0;
+  showRound();
+  $('guess').focus({ preventScroll: true });
+};
+showRound();
+
 // ---- Check a worksheet
 const text = (sheet) => sheet.map(([a, b]) => `${a} - ${b}`).join('\n');
 const SAMPLES = {
@@ -66,7 +113,7 @@ function ruleRow(c) {
 
 function showSheet() {
   const sheet = readSheet();
-  $('fix').disabled = $('copy').disabled = !sheet.length;
+  $('fix').disabled = $('copy').disabled = $('print').disabled = !sheet.length;
   if (!sheet.length) {
     $('count').textContent = 'Add a problem to start.';
     for (const id of ['dots', 'dots-note', 'missed', 'missed-title']) $(id).textContent = '';
@@ -99,6 +146,10 @@ $('undo').onclick = () => { $('sheet').value = before; before = null; $('fix-not
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text(readSheet())); $('fix-note').textContent = 'Copied.'; }
   catch { $('sheet').select(); $('fix-note').textContent = 'Couldn’t copy. The problems are selected, so press Ctrl or Cmd and C.'; }
+};
+$('print').onclick = () => {
+  $('sheet-print').innerHTML = `<p class="who">Name ______________________</p><div class="grid">${readSheet().map((p, i) => `<div class="cell">${i + 1}. ${sum(p)}</div>`).join('')}</div>`;
+  window.print();
 };
 function pressed(box, name) { for (const b of $(box).children) b.setAttribute('aria-pressed', b.textContent === name); }
 function choices(box, names, pick) {
@@ -147,7 +198,32 @@ function showStudent() {
 }
 $('answers').oninput = () => { pressed('kids', ''); showStudent(); };
 choices('kids', Object.keys(KIDS), (n) => { $('answers').value = GOOD.map((p) => [...p, subtract(...p, KIDS[n]).answer]).filter((d) => d[2]).map((d) => `${d[0]} - ${d[1]} = ${d[2]}`).join('\n'); showStudent(); });
-for (const f of ['sheet-form', 'ans-form']) $(f).onsubmit = (e) => e.preventDefault();
+for (const f of ['sheet-form', 'ans-form', 'class-form']) $(f).onsubmit = (e) => e.preventDefault();
+
+// ---- The whole class. The same twelve made-up students take two worksheets.
+const STUDENTS = [['Ava'], ['Ben', 'diff-0-n-is-n'], ['Chloe', 'stops-borrow-at-zero'], ['Dev'], ['Ella', 'borrow-across-zero'], ['Finn', 'diff-0-n-is-n'], ['Grace', 'smaller-from-larger'], ['Hugo', 'stops-borrow-at-zero'], ['Isla'], ['Jay', 'borrow-across-zero'], ['Maya', 'stops-borrow-at-zero'], ['Noor', 'diff-0-n-is-n']];
+const CLASSES = { 'On the ordinary worksheet': MAYA, 'On the fixed worksheet': repairSheet(MAYA, { maxSwaps: 3 }).sheet };
+const names = (list) => `<p class="who">${list.map((s) => esc(s.name)).join(', ')}</p>`;
+
+function showClass() {
+  const sheet = parseSheet($('class-sheet').value).problems;
+  const { students, skipped } = parseClass($('class-answers').value, sheet.length);
+  $('class-msg').textContent = skipped.length ? `Couldn’t read: ${skipped.slice(0, 3).join(', ')}. Each line needs a name and ${plural(sheet.length, 'answer')}. Use a dash for a blank.` : '';
+  if (!sheet.length || !students.length) { $('class-out').innerHTML = '<h3>Waiting for answers</h3>'; return; }
+  const { groups, correct, unsure } = groupClass(sheet, students);
+  const blind = checkSheet(sheet).filter((c) => !c.seen).length;
+  const lessons = [...Map.groupBy(groups, (g) => g.rules[0].family)];
+  $('class-out').innerHTML = `<p class="count">${lessons.length ? `${plural(lessons.length, 'lesson')} to teach` : 'No wrong rules found'}</p>` + lessons.map(([family, gs]) => `<div class="group"><h3>${esc(HELP[family].title)}</h3>${gs.map((g) => `${names(g.students)}<p>${g.rules.map((r) => esc(r.name)).join(', and ')}</p>`).join('')}<p><b>Ask:</b> “${esc(HELP[family].ask)}”</p><p><b>Then:</b> ${esc(HELP[family].do)}</p></div>`).join('')
+    + (unsure.length ? `<div class="group"><h3>Not sure yet</h3>${names(unsure)}<p>They got something wrong, but it could be a slip or more than one rule. One more problem will tell you the most:</p><ul>${[...Map.groupBy(unsure.filter((s) => s.next), (s) => s.next.join(' − '))].map(([p, who]) => `<li><b>${p}</b> for ${who.map((s) => esc(s.name)).join(', ')}</li>`).join('')}</ul></div>` : '')
+    + (correct.length ? `<div class="group"><h3>All correct</h3>${names(correct)}<p>${blind ? `${blind} of 44 wrong rules would also get full marks here.` : 'This worksheet would have caught all 44 wrong rules.'}</p></div>` : '');
+}
+for (const id of ['class-sheet', 'class-answers']) $(id).oninput = () => { pressed('classes', ''); showClass(); };
+choices('classes', Object.keys(CLASSES), (n) => {
+  const sheet = CLASSES[n];
+  $('class-sheet').value = sheet.map((p) => p.join(' - ')).join(', ');
+  $('class-answers').value = STUDENTS.map(([name, id]) => [name, ...sheet.map((p) => subtract(...p, id ? byId(id).o : {}).answer || '-')].join(' ')).join('\n');
+  showClass();
+});
 
 // ---- Results, all read from the results files
 const R = RESULTS.main;
@@ -156,9 +232,11 @@ $('facts').innerHTML = [
   [`${Math.round(R.naming.swapped.named_a_right_rule)}%`, `of ${R.naming.swapped.students.toLocaleString('en-US')} simulated students had a wrong rule named correctly from a fixed worksheet. An ordinary one managed ${Math.round(R.naming.original.named_a_right_rule)}%.`],
   [`${Math.round(R.naming.swapped.predicted_next_wrong_answer)}%`, `of their next wrong answers were predicted exactly. Always guessing the commonest rule gets ${Math.round(R.naming.swapped.always_guess_commonest_predicted)}%.`],
   [`${Math.round(RESULTS.heldout.unseen_rules_missed_after)}%`, `is what slips through for rules hidden from the fixer, down from ${Math.round(RESULTS.heldout.unseen_rules_missed_before)}%. So it isn’t only catching what it was built to catch.`],
+  [`${Math.round(RESULTS.classes.fixed.grouped_by_a_right_rule)}%`, `of students with a wrong rule landed in a right group, in ${RESULTS.classes.classes} simulated classes on fixed worksheets. Ordinary ones managed ${Math.round(RESULTS.classes.ordinary.grouped_by_a_right_rule)}%. It wrongly grouped ${Math.round(RESULTS.classes.fixed.correct_students_wrongly_grouped)}% of the students who subtract correctly.`],
 ].map(([n, t]) => `<div><b>${n}</b><p>${t}</p></div>`).join('');
 $('alarm').textContent = `When a student uses a rule it doesn’t know, it confidently names the wrong one ${Math.round(R.unknown.false_alarm)}% of the time.`;
 
 setSheet(MAYA);
 pressed('samples', 'Maya’s worksheet');
 $('kids').children[0].click();
+$('classes').children[0].click();

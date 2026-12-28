@@ -168,3 +168,40 @@ export function parseSheet(text) {
   }
   return { problems, answers, skipped };
 }
+
+// A class, one student per line: a name, then the answers in worksheet order.
+// Works with cells pasted from a spreadsheet. A dash or an empty cell is a blank answer.
+export function parseClass(text, count) {
+  const students = [];
+  const skipped = [];
+  for (const raw of text.split('\n')) {
+    if (!raw.trim()) continue;
+    const m = raw.trim().match(/^([^\d\t,]*[^\d\t,\s-])[\s,]*?(?:[\t,]|\s|$)(.*)$/);
+    const cells = m && (/[\t,]/.test(m[2]) ? m[2].split(/[\t,]/) : m[2].trim().split(/\s+/)).map((c) => c.trim());
+    if (!cells || cells.length !== count || cells.some((c) => !/^(\d{1,6}|-|)$/.test(c))) { skipped.push(raw.trim().split(/[\t,\s]/)[0]); continue; }
+    students.push({ name: m[1].trim(), answers: cells.map((c) => c.replace('-', '').replace(/^0+(?=\d)/, '')) });
+  }
+  return { students, skipped };
+}
+
+// Sorts a class into groups that need the same lesson, biggest first.
+export function groupClass(sheet, students) {
+  const rules = new Map();
+  const correct = [];
+  const unsure = [];
+  for (const s of students) {
+    const data = sheet.map((p, i) => [...p, s.answers[i]]).filter((d) => d[2] !== '');
+    const wrong = data.filter((d) => d[2] !== String(d[0] - d[1])).length;
+    if (data.length && !wrong) { correct.push(s); continue; }
+    const post = data.length ? diagnose(data) : [];
+    const top = post[0];
+    if (!top || top.p < 0.5 || !top.h.rules || !top.h.rules.length) {
+      unsure.push({ ...s, next: post.length ? nextProblem(post, sheet) : null });
+      continue;
+    }
+    const id = top.h.rules.map((r) => r.id).join('+');
+    if (!rules.has(id)) rules.set(id, { rules: top.h.rules, h: top.h, students: [] });
+    rules.get(id).students.push(s);
+  }
+  return { groups: [...rules.values()].sort((a, b) => b.students.length - a.students.length), correct, unsure };
+}

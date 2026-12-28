@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RULES, HELP } from '../web/rules.js';
 import { subtract } from '../web/subtract.js';
-import { checkSheet, diagnose, missedShare, nextProblem, parseSheet, predict, repairSheet, answerFor } from '../web/engine.js';
+import { checkSheet, diagnose, missedShare, nextProblem, parseSheet, predict, repairSheet, answerFor, groupClass, parseClass } from '../web/engine.js';
 
 test('every rule gives the wrong answer printed in the paper', () => {
   assert.equal(RULES.length, 44);
@@ -42,4 +42,22 @@ test('random answers are not given a rule', () => {
 test('reads problems however they are typed', () => {
   assert.deepEqual(parseSheet('503 - 126\n1. 742 − 318 = 424\n600–245=, 91 19').problems, [[503, 126], [742, 318], [600, 245], [91, 19]]);
   assert.deepEqual(parseSheet('12 - 40\nhello').skipped, ['12 - 40', 'hello']);
+});
+
+test('a pasted class is read from spaces, tabs or commas', () => {
+  for (const line of ['Ana Lee 25 - 106', 'Ana Lee\t25\t\t106', 'Ana Lee, 25, , 106']) {
+    const { students, skipped } = parseClass(line, 3);
+    assert.deepEqual([students, skipped], [[{ name: 'Ana Lee', answers: ['25', '', '106'] }], []], line);
+  }
+  assert.deepEqual(parseClass('Bo 1 2', 3).skipped, ['Bo']);
+});
+test('a class is grouped by wrong rule, and correct students are left alone', () => {
+  const sheet = [[300, 206], [911, 19], [146, 26], [81, 46], [95, 57], [342, 118], [563, 247], [781, 356], [452, 228], [694, 375]];
+  const sit = (name, id) => ({ name, answers: sheet.map((p) => subtract(...p, id ? RULES.find((r) => r.id === id).o : {}).answer) });
+  const { groups, correct, unsure } = groupClass(sheet, [sit('a', 'stops-borrow-at-zero'), sit('b'), sit('c', 'stops-borrow-at-zero'), sit('d', 'smaller-from-larger'), sit('e', 'diff-0-n-is-n')]);
+  assert.deepEqual(groups.map((g) => [g.rules[0].id, g.students.length]), [['stops-borrow-at-zero', 2], ['smaller-from-larger', 1]]);
+  assert.deepEqual(correct.map((s) => s.name), ['b']);
+  // One wrong answer isn't enough to name a rule, so it asks for another problem.
+  assert.equal(unsure[0].name, 'e');
+  assert.equal(unsure[0].next.length, 2);
 });
