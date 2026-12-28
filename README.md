@@ -2,6 +2,8 @@
 
 **Misrule helps teachers write subtraction worksheets that catch misunderstandings, by showing which wrong rules a student could use and still get full marks.**
 
+**Try it: https://try-misrule.vercel.app** (no sign-up, nothing you type is sent anywhere)
+
 ![Maya's worksheet: 10 out of 10, then 503 − 126 = 387](docs/screenshot.jpg)
 
 Three steps for judges:
