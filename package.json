@@ -1,0 +1,14 @@
+{
+  "name": "misrule",
+  "version": "1.0.0",
+  "description": "Finds the wrong subtraction rules a worksheet lets through",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test",
+    "eval": "node eval/run.js",
+    "build": "node build.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "private": true
+}

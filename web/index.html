@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misrule worksheet checker</title>
+<meta name="claude:search" content="Misrule checks a subtraction worksheet for blind spots. Paste the problems and it shows which wrong rules a student could use and still get full marks, then swaps in a few problems that catch them. It can also find the rule behind one student's wrong answers. Looks like a math exercise book with red pen on yellow.">
+<meta name="description" content="See which wrong subtraction rules your worksheet lets through, and fix it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcb2e'/%3E%3Cpath d='M7 16h18' stroke='%23d0213a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap two">
+    <div class="say">
+      <p class="brand">Misrule</p>
+      <h1 id="ask">Maya got 10 out of 10. Does she know how to subtract?</h1>
+      <div id="choice" class="row">
+        <button id="yes" class="big">Yes</button>
+        <button id="no" class="big">No</button>
+      </div>
+      <div id="reveal" hidden>
+        <p class="lead" id="verdict"></p>
+        <div id="maya-steps"></div>
+        <p id="maya-more"></p>
+        <a class="btn" href="#check">Check a worksheet</a>
+      </div>
+      <p class="fine">Maya is made up. Her mistake isn’t: 64 students in a 1985 study made it.</p>
+    </div>
+    <div class="paper" id="maya" aria-label="Maya’s worksheet"></div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="check">
+  <div class="wrap">
+    <h2>Check your worksheet</h2>
+    <p class="lead">Researchers recorded these 44 wrong rules in real students. See which ones your worksheet would miss.</p>
+    <div class="tool">
+      <form id="sheet-form">
+        <label for="sheet">Subtraction problems, one per line</label>
+        <textarea id="sheet" rows="10" spellcheck="false" autocomplete="off"></textarea>
+        <p id="sheet-msg" class="msg" role="status"></p>
+        <div class="row" id="samples"></div>
+      </form>
+      <div>
+        <p class="count" id="count" aria-live="polite"></p>
+        <div id="dots" class="dots" aria-hidden="true"></div>
+        <p id="dots-note" class="fine"></p>
+        <div class="row"><button id="fix">Fix it</button><button id="undo" class="plain" hidden>Undo</button><button id="copy" class="plain">Copy worksheet</button></div>
+        <p id="fix-note" class="msg" role="status"></p>
+      </div>
+    </div>
+    <h3 id="missed-title"></h3>
+    <div id="missed" class="rules"></div>
+  </div>
+</section>
+
+<section class="band pale" id="student">
+  <div class="wrap">
+    <h2>Find a student’s rule</h2>
+    <p class="lead">Type what the student wrote. If one wrong rule explains it, Misrule names it and predicts the next mistake.</p>
+    <div class="tool">
+      <form id="ans-form">
+        <label for="answers">Problems with the student’s answers</label>
+        <textarea id="answers" rows="8" spellcheck="false" autocomplete="off"></textarea>
+        <p id="ans-msg" class="msg" role="status"></p>
+        <div class="row" id="kids"></div>
+      </form>
+      <div id="found" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band ink" id="proof">
+  <div class="wrap">
+    <h2>Three better problems catch most of it</h2>
+    <p class="lead">Share of wrong rules that still get full marks on a 10-problem worksheet, before and after Misrule swaps three problems.</p>
+    <div id="bars"></div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="band" id="limits">
+  <div class="wrap cols">
+    <div>
+      <h2>What it can’t do yet</h2>
+      <ul>
+        <li>No teacher or student has tried it. The tests used simulated students who follow the recorded rules and sometimes slip.</li>
+        <li>It only covers whole-number subtraction in columns.</li>
+        <li>Rules change. The researchers found that the same student’s wrong rule can come and go over a short time, so ask the student before you reteach.</li>
+        <li id="alarm"></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Where the rules come from</h2>
+      <p>All 44 come from the appendix of Kurt VanLehn’s <a href="https://apps.dtic.mil/sti/pdfs/ADA169361.pdf">Arithmetic Procedures are Induced from Examples</a>, a 1985 study of 1,147 students in grades 2 to 5. Misrule reproduces the paper’s printed wrong answer for every one of them.</p>
+      <p>Percentages count each rule by how many students had it. The plain-language names, the quotes and the teaching tips are ours.</p>
+      <p>Everything runs in your browser. Nothing you type is sent anywhere.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
